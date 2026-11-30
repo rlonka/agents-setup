@@ -24,13 +24,29 @@ if [ -f "$HOME/.agents/AGENTS.md" ]; then
     done
 fi
 
-if [ -e "$HOME/.agents/skills/plan-to-issues" ]; then
+# The skill list comes from the clone install-agent-workflow.sh links from, so new
+# upstream skills are covered without editing this file.
+src="$HOME/.agents/src/agent-workflow"
+if [ -d "$src/skills" ]; then
     echo "== agent-workflow skills"
-    for s in plan-to-issues implement-issue review-mr address-review await-ci domain-docs; do
-        check "skill $s is readable" 0 test -r "$HOME/.agents/skills/$s/SKILL.md"
+    for dir in "$src"/skills/*/; do
+        s=$(basename "$dir")
+        target="$HOME/.agents/skills/$s"
+        # The installer copies every OpenCode command, even for skipped skills.
+        [ -d "$HOME/.config/opencode" ] && check "OpenCode command /$s exists" 0 test -r "$HOME/.config/opencode/commands/$s.md"
+        # Same rule as install-agent-workflow.sh: a name taken by something else was skipped.
+        if [ -e "$target" ] || [ -L "$target" ]; then
+            case "$(readlink "$target" || true)" in
+            "$src"/*) ;;
+            *)
+                echo "SKIP  skill $s ($target exists and is not a link into $src)"
+                continue
+                ;;
+            esac
+        fi
+        check "skill $s is readable" 0 test -r "$target/SKILL.md"
         [ -d "$HOME/.claude" ] && check "skill $s is visible to Claude Code" 0 test -r "$HOME/.claude/skills/$s/SKILL.md"
     done
-    [ -d "$HOME/.config/opencode" ] && check "OpenCode command /plan-to-issues exists" 0 test -r "$HOME/.config/opencode/commands/plan-to-issues.md"
 fi
 
 hooks=$(git config --global --get core.hooksPath || true)
@@ -40,7 +56,7 @@ if [ "$hooks" = "$HOME/.agents/git-hooks" ]; then
     trap 'rm -rf "$tmp"' EXIT
     git init -q --bare "$tmp/remote.git"
     git init -q -b main "$tmp/repo"
-    cd "$tmp/repo"
+    cd "$tmp/repo" || exit 1
     g() { git -c user.name=verify -c user.email=verify@example.invalid "$@"; }
     echo hello > a.txt && git add a.txt
     check "clean commit passes" 0 g commit -qm "test: clean"
@@ -58,7 +74,7 @@ if [ "$hooks" = "$HOME/.agents/git-hooks" ]; then
     else
         echo "SKIP  push to a protected branch (protection disabled: agents.protectedBranches is empty)"
     fi
-    cd - >/dev/null
+    cd - >/dev/null || exit 1
 fi
 
 rules="${CODEX_HOME:-$HOME/.codex}/rules/guardrails.rules"
