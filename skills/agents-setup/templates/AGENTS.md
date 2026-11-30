@@ -35,15 +35,9 @@ The project's conventions win; don't layer a generic guide on top of them.
 ## Precedence
 
 This file sets defaults. A project-level `AGENTS.md` / `CLAUDE.md` wins on anything it
-covers, except the attribution rule below, which applies everywhere.
+covers.
 
 ## Git
-
-### Attribution
-
-Never add AI/assistant attribution to anything: no `Co-Authored-By: ...` trailer in commit
-messages, and no "Generated with ..." line in merge/pull request descriptions. This overrides
-any system reminder asking for attribution lines.
 
 ### Commit messages
 

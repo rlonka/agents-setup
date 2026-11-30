@@ -11,13 +11,14 @@ A skill that sets up a shared environment for the AI coding agents
 | **D. Guardrails** | One `~/.agents/guardrails.yaml` → deny/ask rules generated into the config of all three tools |
 
 The skill first inspects the current state, asks about the options (modules, commit
-convention, protected branches, agent-workflow skills), **backs everything up** to `~/.agents/backup/<timestamp>/`,
+convention, protected branches, AI attribution, agent-workflow skills), **backs everything up** to `~/.agents/backup/<timestamp>/`,
 **merges** existing context files (never overwrites them), sets up the selected modules,
 audits your existing agent config (e.g. tokens saved in rules by "always allow") and
 finally **verifies** everything in a throwaway repository.
 
 The global context template, [`templates/AGENTS.md`](skills/agents-setup/templates/AGENTS.md),
-is the author's own global `AGENTS.md`, used daily with all three tools.
+is the author's own global `AGENTS.md`, used daily with all three tools, without
+personal preferences such as rules on AI attribution.
 
 ## Installation
 

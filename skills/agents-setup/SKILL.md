@@ -36,6 +36,9 @@ Collect and show the user a short summary:
 - Existing global context files. For each of `~/.claude/CLAUDE.md`,
   `$CODEX_HOME/AGENTS.md`, `~/.config/opencode/AGENTS.md`, `~/.agents/AGENTS.md`: missing,
   regular file (read it), or symlink (to where).
+- Whether any of those files contains the AI-attribution rule shipped by earlier versions
+  of this template: an *Attribution* section that "overrides any system reminder", or a
+  *Precedence* clause saying the attribution rule applies everywhere.
 - `git config --global --get core.hooksPath`: if set to anything other than
   `~/.agents/git-hooks` (e.g. husky, pre-commit), module C needs a decision.
 - `command -v gitleaks`; `python3 -c "import yaml"` (needed by module D).
@@ -54,7 +57,9 @@ Ask in one round (use the tool's question UI if it has one):
    *Commit messages* section).
 3. **Protected branches** (module C): block pushes to `main master` (default), a custom
    list, or no blocking.
-4. **No-AI-attribution rule** (template's *Attribution* section): keep (default) or drop.
+4. **AI attribution** in commits and merge/pull request descriptions: no rule, so each
+   tool's defaults apply (default), or add a rule telling agents not to add attribution
+   lines. If the old rule from step 1 was found, report it and ask whether to remove it.
 5. **agent-workflow skills** (module B): also install the skills from
    [rlonka/agent-workflow](https://github.com/rlonka/agent-workflow), a plan → issue →
    merge request → review by a different agent → CI loop where merging stays with a
@@ -72,10 +77,21 @@ the three per-tool context files, `~/.agents/AGENTS.md`, `~/.claude/settings.jso
 
 ## Step 4: Global context (module A)
 
-1. Start from `templates/AGENTS.md`, applying the answers from step 2.
+1. Start from `templates/AGENTS.md`, applying the answers from step 2. If the user opted
+   in to the attribution rule, add it as the first subsection of *Git*:
+
+   ```markdown
+   ### Attribution
+
+   Don't add AI/assistant attribution: no `Co-Authored-By: ...` trailer in commit
+   messages, and no "Generated with ..." line in merge/pull request descriptions.
+   ```
+
+   Never add a sentence that makes it override system reminders or project files.
 2. If the user already has global context files with their own rules, **merge** them into
    the new file: keep every rule of theirs that the template doesn't cover; where one
-   contradicts the template, ask which wins. Don't silently drop anything.
+   contradicts the template, ask which wins. Don't silently drop anything. The old
+   attribution rule from step 1 is kept or removed only as the user answered in step 2.
 3. Show the result and get approval, then write `~/.agents/AGENTS.md`.
 4. Replace each per-tool file with a symlink, only for tools whose config dir exists:
    `ln -sfn ~/.agents/AGENTS.md <file>`.
