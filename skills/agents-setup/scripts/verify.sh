@@ -32,6 +32,8 @@ if [ -d "$src/skills" ]; then
     for dir in "$src"/skills/*/; do
         s=$(basename "$dir")
         target="$HOME/.agents/skills/$s"
+        # The installer copies every OpenCode command, even for skipped skills.
+        [ -d "$HOME/.config/opencode" ] && check "OpenCode command /$s exists" 0 test -r "$HOME/.config/opencode/commands/$s.md"
         # Same rule as install-agent-workflow.sh: a name taken by something else was skipped.
         if [ -e "$target" ] || [ -L "$target" ]; then
             case "$(readlink "$target" || true)" in
@@ -44,7 +46,6 @@ if [ -d "$src/skills" ]; then
         fi
         check "skill $s is readable" 0 test -r "$target/SKILL.md"
         [ -d "$HOME/.claude" ] && check "skill $s is visible to Claude Code" 0 test -r "$HOME/.claude/skills/$s/SKILL.md"
-        [ -d "$HOME/.config/opencode" ] && check "OpenCode command /$s exists" 0 test -r "$HOME/.config/opencode/commands/$s.md"
     done
 fi
 
